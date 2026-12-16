@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Couverture">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Couverture — calculateur</title>
+<style>
+/* VOICE: outil de poche, net et rapide, le chiffre utile d'abord
+   IDEA: une étiquette de boîte de médicament — blocs francs, une info par bloc
+   PICTURE: la carte résultat émeraude, avec la mise à placer et le gain en très grand
+   COLOUR and TYPE: blanc, émeraude, rose pâle pour les étiquettes, encre noire ; Schibsted Grotesk
+   LAYOUT: mobile : résultat en haut, saisies dessous, onglets en bas ; ordi : saisies | résultat collant */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#04140d);--card:light-dark(#fff,#0b2219);--ink:light-dark(#0b0b0b,#eef6f1);--mut:light-dark(#5b6661,#9fb5a8);
+--line:light-dark(#e2e7e4,#1f3a2e);--em:#00a86b;--emd:light-dark(#008f5b,#00774c);--emk:light-dark(#00804f,#3fd49b);--pk:light-dark(#ffd6e0,#3a1d26);--pkink:light-dark(#5a1528,#ffd6e0);
+--neg:light-dark(#c0122c,#ff8197);--field:light-dark(#f4f6f5,#071a12);--shadow:light-dark(0 1px 2px rgba(0,0,0,.05),none)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;max-width:1120px;margin:0 auto}
+.logo{width:34px;height:34px;flex:none}
+.top h1{font-size:20px;font-weight:800;margin:0;line-height:1.1}
+.top p{margin:0;font-size:13px;color:var(--mut)}
+.top .sp{flex:1}
+.ex{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600}
+.app{max-width:1120px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.res{display:contents}.res .hero{order:-1}.res .sc{order:1}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:20px}.res{display:block;position:sticky;top:72px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ch h2{font-size:17px;font-weight:800;margin:0}
+.tag{font-size:12px;font-weight:600;background:var(--pk);color:var(--pkink);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f .full{grid-column:1/-1}
+label,.lb{display:block;font-size:13px;color:var(--mut);margin:0 0 5px;font-weight:600}
+.in{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;min-height:52px;padding:0 12px}
+.in:focus-within{border-color:var(--em)}
+.in input{flex:1;border:0;background:transparent;color:var(--ink);font:800 20px -apple-system,system-ui,sans-serif;min-height:48px;width:100%;outline:0;text-align:right;padding:0}
+.in span{color:var(--mut);font-weight:600;margin-left:6px;font-size:15px}
+.chips{display:flex;gap:6px;margin-top:6px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;min-height:32px;padding:0 10px;font-size:13px;font-weight:600}
+.chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--field);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:42px;font-weight:600;font-size:15px;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--emk)}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;align-items:end}
+.item.b{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) 44px}
+.item .nm{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.item .nm em{font-style:normal;font-weight:600;color:var(--mut)}
+.item .in{min-height:46px}.item .in input{font-size:17px;min-height:42px}
+.del{width:44px;height:46px;border:1px solid var(--line);background:transparent;border-radius:12px;font-size:20px;color:var(--mut)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mut)}
+.chk input{width:22px;height:22px;accent-color:var(--em)}
+.add{width:100%;margin-top:10px;min-height:48px;border:1.5px dashed var(--line);background:transparent;border-radius:14px;font-weight:600;color:var(--emk)}
+.res .hero{background:var(--em);color:#fff;border-radius:20px;padding:18px;position:relative;overflow:hidden}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .res .hero{background:var(--emd)}}
+:root[data-theme=dark] .res .hero{background:var(--emd)}
+.hero.bad{background:var(--neg)!important}
+.hero .k{font-size:14px;font-weight:600;opacity:.92}
+.hero .big{font-weight:800;font-size:clamp(40px,11vw,60px);line-height:1;margin:6px 0 4px;white-space:nowrap}
+.hero .sub{display:inline-block;background:rgba(0,0,0,.2);border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px}
+.hero svg{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.16}
+.place{margin-top:14px;display:grid;gap:8px}
+.pl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.pl span{font-size:14px}.pl b{font-size:22px;white-space:nowrap}
+.pl.sm b{font-size:16px}
+.sc{margin-top:14px}
+.sc h3{font-size:14px;color:var(--mut);margin:0 0 8px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--mut);font-size:13px}
+.row b{white-space:nowrap;font-size:17px}
+.pos{color:var(--emk)}.neg{color:var(--neg)}
+.copy{width:100%;margin-top:12px;min-height:48px;border-radius:14px;border:0;background:var(--ink);color:var(--card);font-weight:800}
+.err{font-size:15px;font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);max-width:1120px;margin:0 auto;padding:6px 16px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav.tabs button{border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:14px;font-weight:700;color:var(--mut);border-radius:14px;padding:0 6px}
+nav.tabs button svg{width:20px;height:20px;flex:none}
+nav.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media(max-width:460px){nav.tabs button{flex-direction:column;gap:2px;font-size:12.5px;min-height:56px}}
+@media(min-width:900px){nav.tabs{display:flex;gap:8px}nav.tabs button{padding:0 18px;font-size:15px}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.hero .big{transition:transform .15s}.bump{transform:scale(1.03)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#00a86b"/><path d="M9 18.5l5 5 11-12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h1>Couverture</h1><p id="modeName">Surebet</p></div>
+  <span class="sp"></span>
+  <button class="ex" id="ex">Exemple</button>
+</header>
+
+<nav class="tabs" aria-label="Mode">
+  <button data-m="sure" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/></svg>Surebet</button>
+  <button data-m="free" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1"/></svg>Freebet</button>
+  <button data-m="remb" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Rembourser</button>
+</nav>
+
+<main class="app">
+  <div>
+    <!-- Surebet / Freebet -->
+    <section id="pSF">
+      <div class="card">
+        <div class="ch"><h2>Ton pari</h2><span class="tag" id="t1">argent réel</span></div>
+        <div class="f">
+          <div class="full"><label for="x" id="lx">Mise</label><div class="in"><input id="x" inputmode="decimal" autocomplete="off" value="100"><span>€</span></div></div>
+          <div><label for="b">Cote réelle</label><div class="in"><input id="b" inputmode="decimal" autocomplete="off" value="1.13"></div></div>
+          <div><label for="c1">Commission</label><div class="in"><input id="c1" inputmode="decimal" autocomplete="off" value="0"><span>%</span></div><div class="chips" data-for="c1"><button>0 %</button><button>3 %</button></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Couverture</h2><span class="tag" id="t2">1 lay</span></div>
+        <div class="seg" role="group" aria-label="Type de couverture"><button id="kLay" aria-pressed="true">Lay (exchange)</button><button id="kBack" aria-pressed="false">Back (1 ou + issues)</button></div>
+        <div class="f" id="layF">
+          <div><label for="l">Cote lay</label><div class="in"><input id="l" inputmode="decimal" autocomplete="off" value="1.11"></div></div>
+          <div><label for="c2">Commission</label><div class="in"><input id="c2" inputmode="decimal" autocomplete="off" value="3"><span>%</span></div><div class="chips" data-for="c2"><button>0 %</button><button>3 %</button></div></div>
+        </div>
+        <div id="covF" hidden>
+          <div class="list" id="covers"></div>
+          <button class="add" id="addCov">+ Ajouter une issue</button>
+          <p class="hint">Une ligne par autre issue du match (ex. nul, victoire adverse). Toutes les issues doivent être couvertes.</p>
+        </div>
+        <div style="margin-top:14px"><span class="lb">Arrondi des mises</span>
+          <div class="seg" role="group" aria-label="Arrondi" id="rSeg" style="margin:0"><button data-r="0.01" aria-pressed="true">0,01 €</button><button data-r="0.1" aria-pressed="false">0,10 €</button><button data-r="1" aria-pressed="false">1 €</button></div></div>
+      </div>
+    </section>
+
+    <!-- Remboursement -->
+    <section id="pR" hidden>
+      <div class="card">
+        <div class="ch"><h2>Paris déjà placés</h2><span class="tag" id="tb">2 paris</span></div>
+        <div class="list" id="bets"></div>
+        <button class="add" id="addBet">+ Ajouter un pari</button>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Pari qui rembourse</h2></div>
+        <div class="seg" role="group" aria-label="Type de couverture"><button id="rkBack" aria-pressed="true">Back (simple)</button><button id="rkLay" aria-pressed="false">Lay (exchange)</button></div>
+        <div class="f">
+          <div><label for="rc" id="lrc">Cote du simple</label><div class="in"><input id="rc" inputmode="decimal" autocomplete="off" value="3.47"></div></div>
+          <div><label for="rcom">Commission</label><div class="in"><input id="rcom" inputmode="decimal" autocomplete="off" value="0"><span>%</span></div><div class="chips" data-for="rcom"><button>0 %</button><button>3 %</button></div></div>
+          <div><label for="rt">Gain visé</label><div class="in"><input id="rt" inputmode="decimal" autocomplete="off" value="0"><span>€</span></div></div>
+          <div id="wfb"><span class="lb">Simple en freebet</span><label class="chk" style="min-height:52px"><input type="checkbox" id="rfb"> Oui</label></div>
+        </div>
+        <p class="hint" id="layHint" hidden>En lay, tu paries <b>contre</b> la sélection de tes autres paris (ex. lay « Knicks vainqueur » au lieu de back Bulls).</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="res" aria-live="polite">
+    <div class="hero" id="hero">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="8"/><path d="M28 52l14 14 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="k" id="hk">Gain garanti</div>
+      <div class="big" id="hb">–</div>
+      <div class="sub" id="hs">–</div>
+      <div class="place" id="place"></div>
+    </div>
+    <div class="card sc"><h3>Selon le résultat</h3><div id="scen"></div>
+      <button class="copy" id="copy">Copier les mises</button></div>
+  </aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+const num=id=>P($(id).value);
+const eur=v=>isFinite(v)?v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'–';
+const sg=v=>{if(!isFinite(v))return '–';if(Math.abs(v)<0.005)v=0;return (v>=0?'+':'')+eur(v)};
+const cls=v=>v< -0.004?'neg':'pos';
+const fr=v=>String(v).replace('.',',');
+const S={mode:'sure',kind:'lay',step:0.01,rk:'back',covers:[{o:1.08,k:0}],bets:[{x:5,n:1,c:2.35,f:false},{x:5.11,n:1,c:2.30,f:false}]};
+let copyText='';
+
+function field(val,unit,lab,on){
+  const w=document.createElement('div');
+  const l=document.createElement('label');l.textContent=lab;
+  const b=document.createElement('div');b.className='in';
+  const i=document.createElement('input');i.inputMode=unit==='×'?'numeric':'decimal';i.autocomplete='off';i.value=val===''||val==null||!isFinite(val)?'':fr(val);
+  i.setAttribute('aria-label',lab);i.addEventListener('input',()=>on(i.value));
+  b.append(i);if(unit&&unit!=='×'){const u=document.createElement('span');u.textContent=unit;b.append(u)}
+  w.append(l,b);return w;
+}
+function delBtn(lab,fn){const d=document.createElement('button');d.className='del';d.textContent='×';d.setAttribute('aria-label',lab);d.onclick=fn;return d}
+
+function renderCovers(){
+  const box=$('covers');box.innerHTML='';
+  S.covers.forEach((c,i)=>{
+    const it=document.createElement('div');it.className='item';
+    const nm=document.createElement('div');nm.className='nm';nm.textContent='Issue '+(i+2);
+    it.append(nm,field(c.o,'','Cote',v=>{c.o=P(v);calc()}),field(c.k,'%','Commission',v=>{c.k=P(v)||0;calc()}),
+      delBtn('Supprimer issue '+(i+2),()=>{if(S.covers.length>1){S.covers.splice(i,1);renderCovers();calc()}}));
+    box.append(it);
+  });
+}
+function renderBets(){
+  const box=$('bets');box.innerHTML='';
+  S.bets.forEach((bt,i)=>{
+    if(!(bt.n>=1))bt.n=1;
+    const it=document.createElement('div');it.className='item b';
+    const nm=document.createElement('div');nm.className='nm';
+    const t=document.createElement('span');t.textContent='Pari '+(i+1);
+    const tot=document.createElement('em');
+    const upd=()=>{tot.textContent=bt.x>0?'total '+eur(bt.x*bt.n):''};upd();
+    const fb=document.createElement('label');fb.className='chk';fb.style.margin='0';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!bt.f;cb.onchange=()=>{bt.f=cb.checked;rcalc()};
+    fb.append(cb,document.createTextNode('freebet'));
+    const right=document.createElement('span');right.style.cssText='display:flex;gap:12px;align-items:center';right.append(tot,fb);
+    nm.append(t,right);
+    it.append(nm,field(bt.x,'€','Mise',v=>{bt.x=P(v);upd();rcalc()}),field(bt.n,'×','Comptes',v=>{bt.n=Math.max(1,Math.round(P(v))||1);upd();rcalc()}),
+      field(bt.c,'','Cote',v=>{bt.c=P(v);rcalc()}),delBtn('Supprimer pari '+(i+1),()=>{S.bets.splice(i,1);renderBets();rcalc()}));
+    box.append(it);
+  });
+  $('tb').textContent=S.bets.length+' pari'+(S.bets.length>1?'s':'');
+}
+
+function show(o){
+  const h=$('hero');
+  $('hk').textContent=o.k;$('hb').textContent=o.big;$('hs').textContent=o.sub;$('hs').hidden=!o.sub;
+  h.classList.toggle('bad',!!o.bad);
+  $('place').innerHTML=(o.place||[]).map(p=>`<div class="pl${p.sm?' sm':''}"><span>${p.t}</span><b>${p.v}</b></div>`).join('');
+  $('scen').innerHTML=(o.scen||[]).map(r=>`<div class="row"><div>${r.t}${r.d?`<small>${r.d}</small>`:''}</div><b class="${cls(r.v)}">${sg(r.v)}</b></div>`).join('')||'<p class="hint">Remplis les cotes pour voir les scénarios.</p>';
+  copyText=o.copy||'';
+  $('hb').classList.add('bump');setTimeout(()=>$('hb').classList.remove('bump'),150);
+  save();
+}
+const bad=msg=>show({k:'À compléter',big:'–',sub:msg,place:[],scen:[]});
+
+function calc(){
+  if(S.mode==='remb')return rcalc();
+  const fb=S.mode==='free',lay=S.kind==='lay';
+  $('lx').textContent=fb?'Montant du freebet':'Mise';$('t1').textContent=fb?'freebet':'argent réel';
+  $('layF').hidden=!lay;$('covF').hidden=lay;
+  $('t2').textContent=lay?'1 lay':S.covers.length+' back'+(S.covers.length>1?'s':'');
+  const X=num('x'),B=num('b'),c1=(num('c1')||0)/100,L=num('l'),c2=(num('c2')||0)/100,st=S.step;
+  const covs=S.covers.filter(c=>c.o>1&&(c.k||0)>=0&&(c.k||0)<100);
+  if(!(X>0))return bad('Entre une mise');
+  if(!(B>1))return bad('Cote de ton pari > 1');
+  if(lay&&!(L>1))return bad('Cote lay > 1');
+  if(!lay&&!covs.length)return bad('Ajoute au moins une issue');
+  const rnd=v=>Math.round(v/st)*st,w1=X*(B-1)*(1-c1),lost=fb?0:X;
+  let place,scen,out,lines;
+  if(lay){
+    const s=rnd((w1+lost)/(L-c2)),liab=s*(L-1);out=lost+liab;
+    place=[{t:'Mise lay (mise du parieur)',v:eur(s)},{t:"Obligations bloquées sur l'exchange",v:eur(liab),sm:1}];
+    scen=[{t:'Ton pari passe',d:`${sg(w1)} pari · ${sg(-liab)} lay`,v:w1-liab},{t:'Ton pari perd',d:`${sg(-lost)} pari · ${sg(s*(1-c2))} lay`,v:s*(1-c2)-lost}];
+    lines=[`Back ${eur(X)}${fb?' (freebet)':''} à ${fr(B)}`,`Lay mise du parieur ${eur(s)} à ${fr(L)} (obligations ${eur(liab)})`];
+  }else{
+    const R1=w1+lost,ss=covs.map(c=>{const m=1+(c.o-1)*(1-(c.k||0)/100);return{o:c.o,m,s:rnd(R1/m)}}),tot=ss.reduce((a,c)=>a+c.s,0);out=lost+tot;
+    place=ss.map((c,i)=>({t:`Issue ${S.covers.indexOf(covs[i])+2} — cote ${fr(c.o)}`,v:eur(c.s)}));
+    if(ss.length>1)place.push({t:'Total des couvertures',v:eur(tot),sm:1});
+    scen=[{t:'Ton pari passe',d:`${sg(w1)} pari · ${sg(-tot)} couvertures`,v:w1-tot}].concat(ss.map((c,i)=>({t:`Issue ${S.covers.indexOf(covs[i])+2} passe`,d:`cote ${fr(c.o)}`,v:c.s*c.m-tot-lost})));
+    lines=[`Back ${eur(X)}${fb?' (freebet)':''} à ${fr(B)}`].concat(ss.map((c,i)=>`Issue ${S.covers.indexOf(covs[i])+2} : ${eur(c.s)} à ${fr(c.o)}`));
+  }
+  const g=Math.min(...scen.map(r=>r.v));
+  show({k:fb?'Freebet converti en':'Gain garanti',big:sg(g),bad:g< -0.004,
+    sub:fb?`Conversion ${(g/X*100).toFixed(1).replace('.',',')} %`:`Rendement ${(g/out*100).toFixed(2).replace('.',',')} %`,place,scen,
+    copy:lines.concat(`Gain garanti : ${sg(g)}`).join('\n')});
+}
+
+function rcalc(){
+  const lay=S.rk==='lay';
+  $('wfb').hidden=lay;$('layHint').hidden=!lay;$('lrc').textContent=lay?'Cote lay':'Cote du simple';
+  const C=num('rc'),T=num('rt')||0,com=(num('rcom')||0)/100,sfb=!lay&&$('rfb').checked;
+  const bets=S.bets.map((b,i)=>({...b,i,t:b.x*(b.n||1)})).filter(b=>b.x>0&&b.c>1);
+  if(!bets.length)return bad('Ajoute un pari déjà placé');
+  if(!(C>1))return bad(lay?'Cote lay > 1':'Cote du simple > 1');
+  if(com<0||com>=1)return bad('Commission entre 0 et 100 %');
+  const others=bets.reduce((a,b)=>a+(b.f?0:b.t),0),ret=b=>b.f?b.t*(b.c-1):b.t*b.c,up=v=>Math.ceil(v*100-1e-9)/100;
+  let s,place,scen,lines;
+  if(lay){
+    s=up((others+T)/(1-com));const liab=s*(C-1),win=s*(1-com)-others;
+    place=[{t:'Mise lay (mise du parieur)',v:eur(s)},{t:"Obligations bloquées sur l'exchange",v:eur(liab),sm:1},{t:'Total à rembourser',v:eur(others),sm:1}];
+    scen=[{t:'Le lay passe',d:'la sélection perd',v:win}].concat(bets.map(b=>({t:`Pari ${b.i+1} passe`,d:`cote ${fr(b.c)}${b.n>1?` · ${b.n} comptes`:''}`,v:ret(b)-others-liab})));
+    lines=[`Lay mise du parieur ${eur(s)} à ${fr(C)} (obligations ${eur(liab)})`];
+  }else{
+    s=up((others+T)/((C-1)*(1-com)));const real=others+(sfb?0:s),win=(sfb?0:s)+s*(C-1)*(1-com)-real;
+    place=[{t:'Mise sur le simple',v:eur(s)},{t:'Total à rembourser',v:eur(others),sm:1}];
+    scen=[{t:'Le simple passe',d:`cote ${fr(C)}`,v:win}].concat(bets.map(b=>({t:`Pari ${b.i+1} passe`,d:`cote ${fr(b.c)}${b.n>1?` · ${b.n} comptes`:''}`,v:ret(b)-real})));
+    lines=[`Simple ${eur(s)}${sfb?' (freebet)':''} à ${fr(C)}`];
+  }
+  const w=scen[0].v,worst=Math.min(...scen.map(r=>r.v));
+  show({k:lay?'Mise lay à placer':'Mise à placer sur le simple',big:eur(s),bad:w< -0.004,
+    sub:`Si ${lay?'le lay':'le simple'} passe : ${sg(w)}`,place:place.slice(1),scen,
+    copy:lines.concat(`Si un autre pari passe, pire cas : ${sg(worst)}`).join('\n')});
+}
+
+function setMode(m){S.mode=m;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('pSF').hidden=m==='remb';$('pR').hidden=m!=='remb';$('modeName').textContent={sure:'Surebet',free:'Freebet',remb:'Remboursement'}[m];calc()}
+function setKind(k){S.kind=k;$('kLay').setAttribute('aria-pressed',k==='lay');$('kBack').setAttribute('aria-pressed',k==='back');calc()}
+function setRk(k){S.rk=k;$('rkBack').setAttribute('aria-pressed',k==='back');$('rkLay').setAttribute('aria-pressed',k==='lay');calc()}
+function setStep(r){S.step=r;document.querySelectorAll('#rSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r));calc()}
+function syncChips(){document.querySelectorAll('.chips').forEach(c=>{const v=num(c.dataset.for);c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',parseFloat(b.textContent)===v))})}
+
+const ids=['x','b','c1','l','c2','rc','rcom','rt'];
+function save(){syncChips();try{const d={m:S.mode,k:S.kind,st:S.step,rk:S.rk,covers:S.covers,bets:S.bets,rfb:$('rfb').checked};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem('couverture-v1',JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('couverture-v1')||'null');if(!d)return;ids.forEach(i=>{if(typeof d[i]==='string')$(i).value=d[i]});
+  S.mode=d.m||S.mode;S.kind=d.k||S.kind;S.step=+d.st||0.01;S.rk=d.rk||'back';$('rfb').checked=!!d.rfb;
+  if(Array.isArray(d.covers)&&d.covers.length)S.covers=d.covers.map(c=>({o:P(c.o),k:P(c.k)||0}));
+  if(Array.isArray(d.bets))S.bets=d.bets.map(b=>({x:P(b.x),n:Math.max(1,P(b.n)||1),c:P(b.c),f:!!b.f}))}catch(e){}}
+
+const EX={sure:()=>{$('x').value='100';$('b').value='1,13';$('c1').value='0';$('l').value='1,11';$('c2').value='3';setKind('lay')},
+  free:()=>{$('x').value='100';$('b').value='10';$('c1').value='0';$('l').value='11';$('c2').value='3';setKind('lay')},
+  remb:()=>{S.bets=[{x:5,n:1,c:2.35,f:false},{x:5.11,n:1,c:2.30,f:false}];$('rc').value='3,47';$('rcom').value='0';$('rt').value='0';$('rfb').checked=false;renderBets();setRk('back')}};
+
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);window.scrollTo({top:0})});
+$('kLay').onclick=()=>setKind('lay');$('kBack').onclick=()=>setKind('back');
+$('rkBack').onclick=()=>setRk('back');$('rkLay').onclick=()=>setRk('lay');
+document.querySelectorAll('#rSeg button').forEach(b=>b.onclick=()=>setStep(+b.dataset.r));
+document.querySelectorAll('.chips').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(c.dataset.for).value=String(parseFloat(b.textContent));calc()}));
+ids.forEach(i=>$(i).addEventListener('input',calc));$('rfb').onchange=calc;
+$('addCov').onclick=()=>{S.covers.push({o:NaN,k:0});renderCovers();calc()};
+$('addBet').onclick=()=>{S.bets.push({x:NaN,n:1,c:NaN,f:false});renderBets();calc()};
+$('ex').onclick=()=>{EX[S.mode]();calc()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(copyText);b.textContent='Copié ✓'}catch(e){b.textContent='Copie impossible ici'}setTimeout(()=>b.textContent='Copier les mises',1500)};
+
+load();renderCovers();renderBets();
+$('kLay').setAttribute('aria-pressed',S.kind==='lay');$('kBack').setAttribute('aria-pressed',S.kind==='back');
+$('rkBack').setAttribute('aria-pressed',S.rk==='back');$('rkLay').setAttribute('aria-pressed',S.rk==='lay');
+document.querySelectorAll('#rSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===S.step));
+setMode(S.mode);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
