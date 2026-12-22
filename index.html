@@ -272,9 +272,9 @@ function calc(){
   let place,scen,out,lines;
   if(lay){
     const s=rnd(Math.max(0,w1+lost-V)/(L-c2)),liab=s*(L-1);out=lost+liab;
-    place=[{t:`Mise lay (mise du parieur) · ${pn(c2*100)}`,v:eur(s)},{t:"Obligations bloquées sur l'exchange",v:eur(liab),sm:1}];
+    place=[{t:`Lay — Stake à taper (cote ${fr(L)})`,v:eur(s)},{t:'Liability (bloquée, pas à taper)',v:eur(liab),sm:1}];
     scen=[{t:'Ton pari passe',d:`${sg(w1)} pari · ${sg(-liab)} lay`,v:w1-liab},{t:'Ton pari perd',d:`${sg(-lost)} pari · ${sg(s*(1-c2))} lay${fbTxt}`,v:s*(1-c2)-lost+V}];
-    lines=[`Back ${eur(X)}${fb?' (freebet)':''} à ${fr(B)}`,`Lay mise du parieur ${eur(s)} à ${fr(L)} sur ${pn(c2*100)} (obligations ${eur(liab)})`];
+    lines=[`Back ${eur(X)}${fb?' (freebet)':''} à ${fr(B)}`,`Lay sur ${pn(c2*100)} — Stake : ${eur(s)} à ${fr(L)} (liability ${eur(liab)})`];
   }else{
     const R1=w1+lost,ss=covs.map(c=>{const m=1+(c.o-1)*(1-(c.k||0)/100);return{o:c.o,k:c.k,m,s:rnd(Math.max(0,R1-V)/m)}}),tot=ss.reduce((a,c)=>a+c.s,0);out=lost+tot;
     place=ss.map((c,i)=>({t:`Issue ${S.covers.indexOf(covs[i])+2} — cote ${fr(c.o)} · ${pn(c.k)}`,v:eur(c.s)}));
@@ -300,9 +300,9 @@ function rcalc(){
   let s,place,scen,lines;
   if(lay){
     s=up((others+T)/(1-com));const liab=s*(C-1),win=s*(1-com)-others;
-    place=[{t:'Mise lay (mise du parieur)',v:eur(s)},{t:"Obligations bloquées sur l'exchange",v:eur(liab),sm:1},{t:'Total à rembourser',v:eur(others),sm:1}];
+    place=[{t:'Stake',v:eur(s)},{t:'Liability (bloquée, pas à taper)',v:eur(liab),sm:1},{t:'Total à rembourser',v:eur(others),sm:1}];
     scen=[{t:'Le lay passe',d:'la sélection perd',v:win}].concat(bets.map(b=>({t:`Pari ${b.i+1} passe`,d:`cote ${fr(b.c)}${b.n>1?` · ${b.n} comptes`:''}`,v:ret(b)-others-liab})));
-    lines=[`Lay mise du parieur ${eur(s)} à ${fr(C)} (obligations ${eur(liab)})`];
+    lines=[`Lay — Stake : ${eur(s)} à ${fr(C)} (liability ${eur(liab)})`];
   }else{
     s=up((others+T)/((C-1)*(1-com)));const real=others+(sfb?0:s),win=(sfb?0:s)+s*(C-1)*(1-com)-real;
     place=[{t:'Mise sur le simple',v:eur(s)},{t:'Total à rembourser',v:eur(others),sm:1}];
@@ -310,7 +310,7 @@ function rcalc(){
     lines=[`Simple ${eur(s)}${sfb?' (freebet)':''} à ${fr(C)}`];
   }
   const w=scen[0].v,worst=Math.min(...scen.map(r=>r.v));
-  show({k:lay?'Mise lay à placer':'Mise à placer sur le simple',big:eur(s),bad:w< -0.004,
+  show({k:lay?'Lay — Stake à taper':'Mise à placer sur le simple',big:eur(s),bad:w< -0.004,
     sub:`Si ${lay?'le lay':'le simple'} passe : ${sg(w)}`,place:place.slice(1),scen,
     copy:lines.concat(`Si un autre pari passe, pire cas : ${sg(worst)}`).join('\n')});
 }
